@@ -22,13 +22,15 @@ $(OBJ_DIR)/VWGet.rsrc: artwork/VWGet.hvif
 run: $(TARGET)
 	"$(abspath $(TARGET))"
 
+PACKAGE_INFO := packaging/PackageInfo.in
+PACKAGE_NAME := $(shell sed -n 's/^name //p' $(PACKAGE_INFO))
 PACKAGE_VERSION := $(shell sed -n 's/.*short_info = "VWGet v\([0-9][0-9]*\.[0-9][0-9]*\)".*/\1/p' $(RDEFS))
 PACKAGE_REVISION ?= 1
 PACKAGE_ARCH ?= $(shell getarch 2>/dev/null)
 HPKG_OUTPUT_DIR ?= $(abspath dist)
 
 .PHONY: hpkg
-hpkg: $(TARGET) packaging/PackageInfo.in LICENSE
+hpkg: $(TARGET) $(PACKAGE_INFO) LICENSE
 	@set -eu; \
 	command -v package >/dev/null 2>&1 || { echo "Haiku's package command was not found." >&2; exit 1; }; \
 	test -n "$(PACKAGE_VERSION)" || { echo "Cannot read the version from $(RDEFS)." >&2; exit 1; }; \
@@ -37,7 +39,7 @@ hpkg: $(TARGET) packaging/PackageInfo.in LICENSE
 		''|0*|*[!0-9]*) echo "PACKAGE_REVISION must be a positive integer without leading zeroes." >&2; exit 1 ;; \
 	esac; \
 	mkdir -p "$(HPKG_OUTPUT_DIR)"; \
-	filename="vwget-$(PACKAGE_VERSION)-$(PACKAGE_REVISION)-$(PACKAGE_ARCH).hpkg"; \
+	filename="$(PACKAGE_NAME)-$(PACKAGE_VERSION)-$(PACKAGE_REVISION)-$(PACKAGE_ARCH).hpkg"; \
 	output="$(HPKG_OUTPUT_DIR)/$$filename"; \
 	if [ -e "$$output" ] || [ -L "$$output" ]; then \
 		echo "Package already exists: $$output. Use a new PACKAGE_REVISION." >&2; exit 1; \
@@ -52,7 +54,7 @@ hpkg: $(TARGET) packaging/PackageInfo.in LICENSE
 	ln -s ../../../../apps/VWGet "$$stage/root/data/deskbar/menu/Applications/VWGet"; \
 	cp LICENSE "$$stage/root/data/licenses/VWGet/LICENSE"; \
 	sed -e 's/@VERSION@/$(PACKAGE_VERSION)/g' -e 's/@REVISION@/$(PACKAGE_REVISION)/g' \
-		-e 's/@ARCH@/$(PACKAGE_ARCH)/g' packaging/PackageInfo.in > "$$stage/root/.PackageInfo"; \
+		-e 's/@ARCH@/$(PACKAGE_ARCH)/g' "$(PACKAGE_INFO)" > "$$stage/root/.PackageInfo"; \
 	package create -C "$$stage/root" "$$stage/$$filename"; \
 	mv -n "$$stage/$$filename" "$$output"; \
 	test ! -e "$$stage/$$filename" || { echo "Package already exists: $$output." >&2; exit 1; }; \

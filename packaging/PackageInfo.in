@@ -1,4 +1,4 @@
-name vwget
+name vwget_haiku
 version @VERSION@-@REVISION@
 architecture @ARCH@
 summary "Native download utility for Haiku"
@@ -13,13 +13,16 @@ licenses {
 	"GNU GPL v2"
 }
 provides {
-	vwget = @VERSION@
+	vwget_haiku = @VERSION@
 	app:VWGet = @VERSION@
 	cmd:VWGet = @VERSION@
 }
 requires {
 	haiku
 	curl >= 7.85
+}
+conflicts {
+	vwget
 }
 urls {
 	"https://github.com/sikosis/VWGet"

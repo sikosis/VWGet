@@ -27,6 +27,10 @@ Run `make hpkg` on Haiku to build the app and create an installable package in
 architecture. To create another revision of the same version, use
 `make hpkg PACKAGE_REVISION=2`.
 
+The port appears as `vwget_haiku` in HaikuDepot. If `vwget` is already
+installed, uninstall it before installing `vwget_haiku`. Both packages use
+the VWGet app name.
+
 If `umami` is on `PATH`, `make hpkg` also publishes the finished package. If
 publishing fails, the HPKG stays in `dist/` and you can retry with
 `umami publish <package file>`.
