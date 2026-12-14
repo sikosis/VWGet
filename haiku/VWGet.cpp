@@ -13,6 +13,7 @@
 #include <MessageRunner.h>
 #include <Path.h>
 #include <Roster.h>
+#include <Screen.h>
 #include <String.h>
 #include <StatusBar.h>
 #include <StringView.h>
@@ -29,12 +30,36 @@ constexpr char kSignature[] = "application/x-vnd.slema-vwget";
 constexpr float kMinimumWindowWidth = 600;
 constexpr float kWindowWidth = 650;
 constexpr float kWindowHeight = 145;
+constexpr char kWindowPositionFile[] = "VWGet_window";
+constexpr char kWindowPositionKey[] = "position";
 constexpr uint32 kChoose = 'vwCH';
 constexpr uint32 kPause = 'vwPA';
 constexpr uint32 kCancel = 'vwCA';
 constexpr uint32 kClear = 'vwCL';
 constexpr uint32 kUpdate = 'vwUP';
 constexpr uint32 kOpenUrl = 'vwUR';
+
+
+bool IsOnScreen(BRect frame) {
+	BScreen screen;
+	while (screen.IsValid()) {
+		if (screen.Frame().Contains(frame))
+			return true;
+		if (screen.SetToNext() != B_OK)
+			break;
+	}
+	return false;
+}
+//---------------------------------------------------------------------------------------------------------------------------------//
+
+
+status_t WindowPositionPath(BPath& path) {
+	status_t status = find_directory(B_USER_SETTINGS_DIRECTORY, &path);
+	if (status != B_OK)
+		return status;
+	return path.Append(kWindowPositionFile);
+}
+//---------------------------------------------------------------------------------------------------------------------------------//
 
 
 class DownloadWindow : public BWindow {
@@ -45,6 +70,8 @@ public:
 	bool QuitRequested() override;
 
 private:
+	void RestorePosition();
+	void SavePosition();
 	void ChooseDestination();
 	void StartDownload(const BMessage& message);
 	void UpdateTransfer();
@@ -119,6 +146,7 @@ DownloadWindow::DownloadWindow()
 		.End();
 	UpdateSizeLimits();
 	ResizeTo(kWindowWidth, kWindowHeight);
+	RestorePosition();
 	fDownloadButton->MakeDefault(true);
 	fUrl->MakeFocus(true);
 	UpdateControls();
@@ -133,6 +161,57 @@ DownloadWindow::~DownloadWindow()
 		wait_for_thread(fWorker, &result);
 	}
 }
+
+
+void DownloadWindow::RestorePosition() {
+	BPath path;
+	if (WindowPositionPath(path) == B_OK) {
+		BFile file(path.Path(), B_READ_ONLY);
+		BMessage settings;
+		BPoint position;
+		if (file.InitCheck() == B_OK && settings.Unflatten(&file) == B_OK
+			&& settings.FindPoint(kWindowPositionKey, &position) == B_OK) {
+			BRect restoredFrame = DecoratorFrame().OffsetByCopy(
+				position - Frame().LeftTop());
+			if (IsOnScreen(restoredFrame)) {
+				MoveTo(position);
+				return;
+			}
+		}
+	}
+	CenterOnScreen();
+}
+//---------------------------------------------------------------------------------------------------------------------------------//
+
+
+void DownloadWindow::SavePosition() {
+	BPath path;
+	if (WindowPositionPath(path) != B_OK)
+		return;
+
+	if (!IsOnScreen(DecoratorFrame())) {
+		BEntry savedPosition(path.Path());
+		savedPosition.Remove();
+		return;
+	}
+
+	BMessage settings;
+	if (settings.AddPoint(kWindowPositionKey, Frame().LeftTop()) != B_OK)
+		return;
+
+	BString temporary(path.Path());
+	temporary << ".tmp";
+	BFile file(temporary.String(), B_WRITE_ONLY | B_CREATE_FILE | B_ERASE_FILE);
+	if (file.InitCheck() != B_OK)
+		return;
+	const status_t written = settings.Flatten(&file);
+	file.Unset();
+
+	BEntry stagedPosition(temporary.String());
+	if (written != B_OK || stagedPosition.Rename(path.Path(), true) != B_OK)
+		stagedPosition.Remove();
+}
+//---------------------------------------------------------------------------------------------------------------------------------//
 
 
 void
@@ -197,11 +276,11 @@ DownloadWindow::MessageReceived(BMessage* message)
 }
 
 
-bool
-DownloadWindow::QuitRequested()
-{
-	if (!fTransfer)
+bool DownloadWindow::QuitRequested() {
+	if (!fTransfer) {
+		SavePosition();
 		return true;
+	}
 
 	if (!fClosing) {
 		auto* alert = new BAlert("Quit VWGet?", "Cancel the current download and quit?",
@@ -215,6 +294,7 @@ DownloadWindow::QuitRequested()
 	}
 	return false;
 }
+//---------------------------------------------------------------------------------------------------------------------------------//
 
 
 void
