@@ -1,19 +1,29 @@
-Visual-WGet 0.8b
+# VWGet for Haiku
 
-A visual version for GNU's wget for the BeOS.
-by Santiago (=Jacques) Lema  (santiago.lema@cryogen.ch)
+VWGet is a native, single-transfer download utility based on Santiago Lema's
+Visual-WGet 0.8b for BeOS. It uses Haiku's Interface, Application, and Storage
+Kits and libcurl for HTTP, HTTPS, FTP, and FTPS.
 
-Requirements:
-A PC with BeOS R4 and some RAM.
+## Build on Haiku
 
-Known Bugs/Problems:
-- Resuming broken downloads only works if file concerned is located in the directory vwget was launched from. This is the way wget works. we'll have to find a workaround.
+On x86_64 Haiku, install the Haiku development tools and libcurl 7.85 or later.
 
-- After a finished / aborted download , if you try to enter a new URL you'll get an error while downloading: URL not found... guess why?
+```sh
+pkgman install haiku_devel gcc make pkgconfig curl_devel
+make
+./VWGet
+```
 
-For their help, greetings go to:
-- Tyler Riti
-- Alain Malek
+Paste a URL and choose **Download…** to select the destination. To open the save
+dialog directly from Terminal, run `./VWGet 'https://example.org/file.zip'`.
 
-Legal issues 
-See GNU license included.
+VWGet displays transfer size, speed, and estimated time remaining when the
+server supplies a content length. **Pause** and **Resume** control the current
+connection. Canceling or quitting discards the partial download. Continuing a
+partial file from a previous session is currently unsupported. A successful
+download is moved into place after the transfer completes, so a failed or
+canceled transfer leaves any existing destination intact.
+
+The current source is in `haiku/`. The original sources, artwork, and Wget
+documentation remain in the repository for reference. See [LICENSE](LICENSE)
+for the license.
