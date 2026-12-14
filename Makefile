@@ -56,4 +56,13 @@ hpkg: $(TARGET) packaging/PackageInfo.in LICENSE
 	package create -C "$$stage/root" "$$stage/$$filename"; \
 	mv -n "$$stage/$$filename" "$$output"; \
 	test ! -e "$$stage/$$filename" || { echo "Package already exists: $$output." >&2; exit 1; }; \
-	echo "Created $$output"
+	echo "Created $$output"; \
+	if command -v umami >/dev/null 2>&1; then \
+		umami publish "$$output" || { \
+			status=$$?; \
+			printf 'Publish failed. Retry with: umami publish "%s"\n' "$$output" >&2; \
+			exit "$$status"; \
+		}; \
+	else \
+		echo "umami was not found in PATH. Package saved locally." >&2; \
+	fi

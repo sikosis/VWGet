@@ -27,6 +27,10 @@ Run `make hpkg` on Haiku to build the app and create an installable package in
 architecture. To create another revision of the same version, use
 `make hpkg PACKAGE_REVISION=2`.
 
+If `umami` is on `PATH`, `make hpkg` also publishes the finished package. If
+publishing fails, the HPKG stays in `dist/` and you can retry with
+`umami publish <package file>`.
+
 ## Use VWGet
 
 Paste a URL and choose **Download…** to select the destination. To open the save
