@@ -22,6 +22,9 @@
 namespace {
 
 constexpr char kSignature[] = "application/x-vnd.slema-vwget";
+constexpr float kMinimumWindowWidth = 600;
+constexpr float kWindowWidth = 650;
+constexpr float kWindowHeight = 145;
 constexpr uint32 kChoose = 'vwCH';
 constexpr uint32 kPause = 'vwPA';
 constexpr uint32 kCancel = 'vwCA';
@@ -67,7 +70,8 @@ private:
 
 DownloadWindow::DownloadWindow()
 	:
-	BWindow(BRect(100, 100, 750, 245), "VWGet", B_TITLED_WINDOW,
+	BWindow(BRect(100, 100, 100 + kWindowWidth, 100 + kWindowHeight),
+		"VWGet", B_TITLED_WINDOW,
 		B_AUTO_UPDATE_SIZE_LIMITS | B_QUIT_ON_WINDOW_CLOSE),
 	fUrl(new BTextControl("url", "URL:", "", new BMessage(kChoose))),
 	fDownloadButton(new BButton("download", "Download" B_UTF8_ELLIPSIS,
@@ -83,12 +87,20 @@ DownloadWindow::DownloadWindow()
 	if (find_directory(B_USER_DIRECTORY, &home) == B_OK)
 		fSavePanel.SetPanelDirectory(home.Path());
 	fStatus->SetTruncation(B_TRUNCATE_END);
+	// A BStringView normally caps its width at its text width.
+	fStatus->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
+	fStatus->SetExplicitAlignment(
+		BAlignment(B_ALIGN_USE_FULL_WIDTH, B_ALIGN_VERTICAL_CENTER));
+	fUrl->SetExplicitAlignment(
+		BAlignment(B_ALIGN_USE_FULL_WIDTH, B_ALIGN_VERTICAL_CENTER));
 
 	BLayoutBuilder::Group<>(this, B_VERTICAL, B_USE_DEFAULT_SPACING)
 		.SetInsets(B_USE_WINDOW_INSETS)
+		.SetExplicitMinSize(BSize(kMinimumWindowWidth, B_SIZE_UNSET))
+		.SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET))
 		.AddGroup(B_HORIZONTAL)
-			.Add(fUrl)
-			.Add(fDownloadButton)
+			.Add(fUrl, 1.0f)
+			.Add(fDownloadButton, 0.0f)
 		.End()
 		.Add(fProgress)
 		.Add(fStatus)
@@ -98,6 +110,8 @@ DownloadWindow::DownloadWindow()
 			.Add(fPauseButton)
 			.Add(fCancelButton)
 		.End();
+	UpdateSizeLimits();
+	ResizeTo(kWindowWidth, kWindowHeight);
 	fDownloadButton->MakeDefault(true);
 	fUrl->MakeFocus(true);
 	UpdateControls();
