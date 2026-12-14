@@ -1,3 +1,4 @@
+#include "AboutWindow.h"
 #include "Download.h"
 
 #include <Alert.h>
@@ -31,7 +32,7 @@ constexpr float kWindowHeight = 145;
 constexpr uint32 kChoose = 'vwCH';
 constexpr uint32 kPause = 'vwPA';
 constexpr uint32 kCancel = 'vwCA';
-constexpr uint32 kAbout = 'vwAB';
+constexpr uint32 kClear = 'vwCL';
 constexpr uint32 kUpdate = 'vwUP';
 constexpr uint32 kOpenUrl = 'vwUR';
 
@@ -53,6 +54,7 @@ private:
 
 	BTextControl* fUrl;
 	BButton* fDownloadButton;
+	BButton* fClearButton;
 	BButton* fPauseButton;
 	BButton* fCancelButton;
 	BStatusBar* fProgress;
@@ -79,6 +81,7 @@ DownloadWindow::DownloadWindow()
 	fUrl(new BTextControl("url", "URL:", "", new BMessage(kChoose))),
 	fDownloadButton(new BButton("download", "Download" B_UTF8_ELLIPSIS,
 		new BMessage(kChoose))),
+	fClearButton(new BButton("clear", "Clear", new BMessage(kClear))),
 	fPauseButton(new BButton("pause", "Pause", new BMessage(kPause))),
 	fCancelButton(new BButton("cancel", "Cancel", new BMessage(kCancel))),
 	fProgress(new BStatusBar("progress", nullptr, nullptr)),
@@ -103,12 +106,13 @@ DownloadWindow::DownloadWindow()
 		.SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET))
 		.AddGroup(B_HORIZONTAL)
 			.Add(fUrl, 1.0f)
+			.Add(fClearButton, 0.0f)
 			.Add(fDownloadButton, 0.0f)
 		.End()
 		.Add(fProgress)
 		.Add(fStatus)
 		.AddGroup(B_HORIZONTAL)
-			.Add(new BButton("about", "About", new BMessage(kAbout)))
+			.Add(new BButton("about", "About", new BMessage(B_ABOUT_REQUESTED)))
 			.AddGlue()
 			.Add(fPauseButton)
 			.Add(fCancelButton)
@@ -147,6 +151,14 @@ DownloadWindow::MessageReceived(BMessage* message)
 		case kChoose:
 			ChooseDestination();
 			break;
+		case kClear:
+			if (!fTransfer && fPendingUrl.empty()) {
+				fUrl->SetText("");
+				fProgress->Reset();
+				fStatus->SetText("Enter a download URL.");
+				fUrl->MakeFocus(true);
+			}
+			break;
 		case B_SAVE_REQUESTED:
 			StartDownload(*message);
 			break;
@@ -176,11 +188,8 @@ DownloadWindow::MessageReceived(BMessage* message)
 		case kUpdate:
 			UpdateTransfer();
 			break;
-		case kAbout:
-			(new BAlert("About VWGet",
-				"VWGet for Haiku\n\nBased on Visual-WGet by Santiago Lema.\n"
-				"The original BeOS application used GNU Wget by Hrvoje Nikšić.",
-				"OK", nullptr, nullptr, B_WIDTH_AS_USUAL, B_INFO_ALERT))->Go(nullptr);
+		case B_ABOUT_REQUESTED:
+			be_app->PostMessage(B_ABOUT_REQUESTED);
 			break;
 		default:
 			BWindow::MessageReceived(message);
@@ -359,6 +368,7 @@ DownloadWindow::UpdateControls()
 	const bool canStart = !busy && fPendingUrl.empty();
 	fUrl->SetEnabled(canStart);
 	fDownloadButton->SetEnabled(canStart);
+	fClearButton->SetEnabled(canStart);
 	fPauseButton->SetLabel(fPaused && busy ? "Resume" : "Pause");
 	fPauseButton->SetEnabled(busy && !fCanceling);
 	fCancelButton->SetEnabled(busy && !fCanceling);
@@ -400,10 +410,17 @@ public:
 			if (metadata.GetVersionInfo(&version, B_APP_VERSION_KIND) == B_OK
 				&& version.short_info[0] != '\0') {
 				window->SetTitle(version.short_info);
+				fVersion.SetTo(version.short_info).RemoveFirst("VWGet ");
 			}
 		}
 		fWindow = BMessenger(window);
 		window->Show();
+	}
+//---------------------------------------------------------------------------------------------------------------------------------//
+
+
+	void AboutRequested() override {
+		(new AboutWindow(fVersion.String()))->Show();
 	}
 //---------------------------------------------------------------------------------------------------------------------------------//
 
@@ -418,6 +435,7 @@ public:
 	}
 
 private:
+	BString fVersion;
 	BMessenger fWindow;
 };
 

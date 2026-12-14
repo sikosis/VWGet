@@ -22,6 +22,7 @@ The window title shows the version of the running build.
 
 Paste a URL and choose **Download…** to select the destination. To open the save
 dialog directly from Terminal, run `./VWGet 'https://example.org/file.zip'`.
+Use **Clear** between downloads to empty the URL field and reset the status.
 
 VWGet displays transfer size, speed, and estimated time remaining when the
 server supplies a content length. **Pause** and **Resume** control the current
