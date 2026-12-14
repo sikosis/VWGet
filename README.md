@@ -20,6 +20,15 @@ The executable is named `VWGet` and is built next to the Makefile. You can
 also build and launch it from that directory with `make run`.
 The window title shows the version of the running build.
 
+## Build an HPKG
+
+Run `make hpkg` on Haiku to build the app and create an installable package in
+`dist/`. The filename includes the app version, package revision, and Haiku
+architecture. To create another revision of the same version, use
+`make hpkg PACKAGE_REVISION=2`.
+
+## Use VWGet
+
 Paste a URL and choose **Download…** to select the destination. To open the save
 dialog directly from Terminal, run `./VWGet 'https://example.org/file.zip'`.
 Use **Clear** between downloads to empty the URL field and reset the status.

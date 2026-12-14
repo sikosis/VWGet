@@ -1,0 +1,26 @@
+name vwget
+version @VERSION@-@REVISION@
+architecture @ARCH@
+summary "Native download utility for Haiku"
+description "VWGet downloads files over HTTP, HTTPS, FTP and FTPS with transfer progress, pause, resume and cancel controls."
+vendor "Sikosis"
+packager "Sikosis"
+copyrights {
+	"1999 Santiago Lema"
+	"2026 Sikosis"
+}
+licenses {
+	"GNU GPL v2"
+}
+provides {
+	vwget = @VERSION@
+	app:VWGet = @VERSION@
+	cmd:VWGet = @VERSION@
+}
+requires {
+	haiku
+	curl >= 7.85
+}
+urls {
+	"https://github.com/sikosis/VWGet"
+}

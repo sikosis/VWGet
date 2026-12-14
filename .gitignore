@@ -28,4 +28,5 @@
 *.app
 /VWGet
 /objects.*/
+/dist/
 update-git.sh

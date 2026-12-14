@@ -21,3 +21,39 @@ $(OBJ_DIR)/VWGet.rsrc: artwork/VWGet.hvif
 .PHONY: run
 run: $(TARGET)
 	"$(abspath $(TARGET))"
+
+PACKAGE_VERSION := $(shell sed -n 's/.*short_info = "VWGet v\([0-9][0-9]*\.[0-9][0-9]*\)".*/\1/p' $(RDEFS))
+PACKAGE_REVISION ?= 1
+PACKAGE_ARCH ?= $(shell getarch 2>/dev/null)
+HPKG_OUTPUT_DIR ?= $(abspath dist)
+
+.PHONY: hpkg
+hpkg: $(TARGET) packaging/PackageInfo.in LICENSE
+	@set -eu; \
+	command -v package >/dev/null 2>&1 || { echo "Haiku's package command was not found." >&2; exit 1; }; \
+	test -n "$(PACKAGE_VERSION)" || { echo "Cannot read the version from $(RDEFS)." >&2; exit 1; }; \
+	test -n "$(PACKAGE_ARCH)" || { echo "Cannot determine the package architecture with getarch." >&2; exit 1; }; \
+	case "$(PACKAGE_REVISION)" in \
+		''|0*|*[!0-9]*) echo "PACKAGE_REVISION must be a positive integer without leading zeroes." >&2; exit 1 ;; \
+	esac; \
+	mkdir -p "$(HPKG_OUTPUT_DIR)"; \
+	filename="vwget-$(PACKAGE_VERSION)-$(PACKAGE_REVISION)-$(PACKAGE_ARCH).hpkg"; \
+	output="$(HPKG_OUTPUT_DIR)/$$filename"; \
+	if [ -e "$$output" ] || [ -L "$$output" ]; then \
+		echo "Package already exists: $$output. Use a new PACKAGE_REVISION." >&2; exit 1; \
+	fi; \
+	stage=$$(mktemp -d "$(HPKG_OUTPUT_DIR)/.vwget-package.XXXXXX"); \
+	trap 'rm -rf "$$stage"' EXIT; \
+	trap 'exit 1' HUP INT TERM; \
+	mkdir -p "$$stage/root/apps" "$$stage/root/bin" \
+		"$$stage/root/data/deskbar/menu/Applications" "$$stage/root/data/licenses/VWGet"; \
+	copyattr --data -- "$(TARGET)" "$$stage/root/apps/VWGet"; \
+	ln -s ../apps/VWGet "$$stage/root/bin/VWGet"; \
+	ln -s ../../../../apps/VWGet "$$stage/root/data/deskbar/menu/Applications/VWGet"; \
+	cp LICENSE "$$stage/root/data/licenses/VWGet/LICENSE"; \
+	sed -e 's/@VERSION@/$(PACKAGE_VERSION)/g' -e 's/@REVISION@/$(PACKAGE_REVISION)/g' \
+		-e 's/@ARCH@/$(PACKAGE_ARCH)/g' packaging/PackageInfo.in > "$$stage/root/.PackageInfo"; \
+	package create -C "$$stage/root" "$$stage/$$filename"; \
+	mv -n "$$stage/$$filename" "$$output"; \
+	test ! -e "$$stage/$$filename" || { echo "Package already exists: $$output." >&2; exit 1; }; \
+	echo "Created $$output"
