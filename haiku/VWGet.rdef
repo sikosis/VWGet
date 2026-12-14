@@ -4,10 +4,10 @@ resource app_flags B_SINGLE_LAUNCH;
 resource app_version {
 	major = 1,
 	middle = 0,
-	minor = 1,
+	minor = 3,
 	variety = B_APPV_DEVELOPMENT,
 	internal = 0,
-	short_info = "VWGet v1.01",
+	short_info = "VWGet v1.03",
 	long_info = "VWGet for Haiku"
 };
 

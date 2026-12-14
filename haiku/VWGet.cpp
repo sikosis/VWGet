@@ -67,7 +67,7 @@ private:
 
 DownloadWindow::DownloadWindow()
 	:
-	BWindow(BRect(100, 100, 650, 245), "VWGet", B_TITLED_WINDOW,
+	BWindow(BRect(100, 100, 750, 245), "VWGet", B_TITLED_WINDOW,
 		B_AUTO_UPDATE_SIZE_LIMITS | B_QUIT_ON_WINDOW_CLOSE),
 	fUrl(new BTextControl("url", "URL:", "", new BMessage(kChoose))),
 	fDownloadButton(new BButton("download", "Download" B_UTF8_ELLIPSIS,

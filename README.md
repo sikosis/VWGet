@@ -16,6 +16,9 @@ make
 ./VWGet
 ```
 
+The executable is named `VWGet` and is built next to the Makefile. You can
+also build and launch it from that directory with `make run`.
+
 Paste a URL and choose **Download…** to select the destination. To open the save
 dialog directly from Terminal, run `./VWGet 'https://example.org/file.zip'`.
 
