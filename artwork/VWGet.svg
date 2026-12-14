@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">VWGet — a golden download arrow landing in a blue tray</title>
+  <defs>
+    <linearGradient id="front" gradientUnits="userSpaceOnUse" x1="32" y1="46" x2="32" y2="59">
+      <stop offset="0" stop-color="#367fba"/>
+      <stop offset="1" stop-color="#1c4b7d"/>
+    </linearGradient>
+    <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="32" y1="7" x2="32" y2="40">
+      <stop offset="0" stop-color="#ffe48d"/>
+      <stop offset="1" stop-color="#ffaa35"/>
+    </linearGradient>
+  </defs>
+  <path fill="#132b49" d="M15 29H49Q51 29 52 31L60 44V54Q60 60 54 60H10Q4 60 4 54V44L12 31Q13 29 15 29Z"/>
+  <path fill="#55a9d4" d="M15 31H49L57 44H7Z"/>
+  <path fill="#245782" d="M17 34H47L52 43H12Z"/>
+  <path fill="#183858" d="M17 34H47L48 37H16Z"/>
+  <path fill="#80d5e9" d="M7 44H57V47H7Z"/>
+  <path fill="url(#front)" d="M7 47H57V54Q57 57 54 57H10Q7 57 7 54Z"/>
+  <path fill="#143755" d="M13 51H23V55H13Z"/>
+  <path fill="#73e3d7" d="M14 51H22V53H14Z"/>
+  <path fill="#654021" d="M27 5H37Q40 5 40 8V21H45Q49 21 48 25Q48 26 47 27L34 42Q32 44 30 42L17 27Q16 26 16 25Q15 21 19 21H24V8Q24 5 27 5Z"/>
+  <path fill="url(#gold)" d="M27 8H37V24H45L32 39 19 24H27Z"/>
+  <path fill="#fff2b5" d="M27 8H37V10H29V26H21L19 24H27Z"/>
+</svg>

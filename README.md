@@ -1,5 +1,7 @@
 # VWGet for Haiku
 
+![VWGet icon](artwork/VWGet.png)
+
 VWGet is a native, single-transfer download utility based on Santiago Lema's
 Visual-WGet 0.8b for BeOS. It uses Haiku's Interface, Application, and Storage
 Kits and libcurl for HTTP, HTTPS, FTP, and FTPS.
