@@ -2,13 +2,16 @@
 
 #include <Alert.h>
 #include <Application.h>
+#include <AppFileInfo.h>
 #include <Button.h>
 #include <Entry.h>
+#include <File.h>
 #include <FilePanel.h>
 #include <FindDirectory.h>
 #include <LayoutBuilder.h>
 #include <MessageRunner.h>
 #include <Path.h>
+#include <Roster.h>
 #include <String.h>
 #include <StatusBar.h>
 #include <StringView.h>
@@ -386,12 +389,24 @@ class VWGetApplication : public BApplication {
 public:
 	VWGetApplication()
 		:
-		BApplication(kSignature)
-	{
+		BApplication(kSignature) {
 		auto* window = new DownloadWindow();
+		app_info appInfo;
+		if (GetAppInfo(&appInfo) == B_OK) {
+			BFile executable(&appInfo.ref, B_READ_ONLY);
+			BAppFileInfo metadata(&executable);
+			metadata.SetInfoLocation(B_USE_RESOURCES);
+			version_info version{};
+			if (metadata.GetVersionInfo(&version, B_APP_VERSION_KIND) == B_OK
+				&& version.short_info[0] != '\0') {
+				window->SetTitle(version.short_info);
+			}
+		}
 		fWindow = BMessenger(window);
 		window->Show();
 	}
+//---------------------------------------------------------------------------------------------------------------------------------//
+
 
 	void ArgvReceived(int32 argc, char** argv) override
 	{

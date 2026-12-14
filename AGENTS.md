@@ -67,6 +67,7 @@ bool MyWindow::MyFunction() {
 
 ## Versioning and releases
 
+- Use `v0.1` as the baseline for the initial Haiku port.
 - Use a canonical decimal version with one decimal point. Prefix human-facing versions and release tags with a lowercase `v`: use `v0.4`, not `v0.4.0`, and `v0.41`, not `v0.4.1` or `v0.40`.
 - Advance a normal change or fix by `0.01`; advance a major feature phase to the next tenth. Place patch digits immediately after the minor digit rather than adding another dot.
 - Keep the same canonical numeric version in the authoritative version file, application metadata, CLI output, package recipes and filenames, release tags, and documentation.
